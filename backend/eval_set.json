@@ -1,0 +1,220 @@
+[
+  {
+    "id": 1,
+    "type": "fact_lookup",
+    "question": "What is the mandatory storage duration for transaction audit logs?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 2,
+    "expected_text": "mandatory 30 days storage duration"
+  },
+  {
+    "id": 2,
+    "type": "fact_lookup",
+    "question": "What encryption standard protects database records at rest?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 2,
+    "expected_text": "AES-256 standard encryption"
+  },
+  {
+    "id": 3,
+    "type": "fact_lookup",
+    "question": "Within how many hours must vulnerability incidents be reported?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 4,
+    "expected_text": "within 4 hours"
+  },
+  {
+    "id": 4,
+    "type": "fact_lookup",
+    "question": "What email address receives security vulnerability reports?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 4,
+    "expected_text": "security@documind.internal"
+  },
+  {
+    "id": 5,
+    "type": "fact_lookup",
+    "question": "What vector dimension size is used for embedding mapping?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 6,
+    "expected_text": "384-dimensional dense space"
+  },
+  {
+    "id": 6,
+    "type": "fact_lookup",
+    "question": "Within how many hours must critical security patches be applied?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 7,
+    "expected_text": "within 12 hours"
+  },
+  {
+    "id": 7,
+    "type": "fact_lookup",
+    "question": "Which cross-encoder model is used for reranking?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 8,
+    "expected_text": "ms-marco-MiniLM-L-6-v2"
+  },
+  {
+    "id": 8,
+    "type": "fact_lookup",
+    "question": "What certification must third party cloud vendors maintain?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 9,
+    "expected_text": "ISO-27001 certification"
+  },
+  {
+    "id": 9,
+    "type": "paraphrase",
+    "question": "How long are audit records required to be retained?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 2,
+    "expected_text": "30 days storage duration"
+  },
+  {
+    "id": 10,
+    "type": "paraphrase",
+    "question": "What cryptographic algorithm secures offline data?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 2,
+    "expected_text": "AES-256"
+  },
+  {
+    "id": 11,
+    "type": "paraphrase",
+    "question": "What is the emergency notification deadline for system breaches?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 4,
+    "expected_text": "within 4 hours"
+  },
+  {
+    "id": 12,
+    "type": "paraphrase",
+    "question": "How are candidate document chunks rescored for high relevance?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 8,
+    "expected_text": "ms-marco-MiniLM-L-6-v2"
+  },
+  {
+    "id": 13,
+    "type": "paraphrase",
+    "question": "What compliance standard is mandatory for external hosting providers?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 9,
+    "expected_text": "ISO-27001"
+  },
+  {
+    "id": 14,
+    "type": "paraphrase",
+    "question": "What loopback IP address does the FastAPI server listen on?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 10,
+    "expected_text": "127.0.0.1"
+  },
+  {
+    "id": 15,
+    "type": "paraphrase",
+    "question": "How often are full system vulnerability scans conducted?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 7,
+    "expected_text": "Weekly automated vulnerability scans"
+  },
+  {
+    "id": 16,
+    "type": "paraphrase",
+    "question": "What streaming protocol powers real-time token delivery?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 13,
+    "expected_text": "Server-Sent Events (SSE)"
+  },
+  {
+    "id": 17,
+    "type": "multi_turn",
+    "history": ["Tell me about Section 2 Data Classification."],
+    "raw_question": "What encryption standard does it use?",
+    "standalone_query": "What encryption standard is mentioned in Section 2 Data Retention and Audit Protocol?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 2,
+    "expected_text": "AES-256 standard encryption"
+  },
+  {
+    "id": 18,
+    "type": "multi_turn",
+    "history": ["I want to know about Section 4 Incident Response."],
+    "raw_question": "What is the reporting SLA?",
+    "standalone_query": "What is the vulnerability reporting SLA timeline in Section 4 Incident Response?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 4,
+    "expected_text": "within 4 hours"
+  },
+  {
+    "id": 19,
+    "type": "multi_turn",
+    "history": ["Tell me about Section 6 Vector Storage."],
+    "raw_question": "What is the vector dimension?",
+    "standalone_query": "What vector dimension size is used for embedding mapping in Section 6 Vector Database Persistence?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 6,
+    "expected_text": "384-dimensional dense space"
+  },
+  {
+    "id": 20,
+    "type": "multi_turn",
+    "history": ["I am reading Section 8 Retrieval Protocol."],
+    "raw_question": "Which cross-encoder model is specified?",
+    "standalone_query": "Which cross-encoder model is specified for reranking in Section 8 Two-Stage Retrieval?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 8,
+    "expected_text": "ms-marco-MiniLM-L-6-v2"
+  },
+  {
+    "id": 21,
+    "type": "multi_turn",
+    "history": ["Let us discuss Section 9 Third Party Risk."],
+    "raw_question": "What ISO certification is required?",
+    "standalone_query": "What ISO certification must third party vendors maintain in Section 9?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 9,
+    "expected_text": "ISO-27001 certification"
+  },
+  {
+    "id": 22,
+    "type": "multi_turn",
+    "history": ["Look at Section 10 Network Controls."],
+    "raw_question": "What IP address and port does it bind to?",
+    "standalone_query": "What local loopback IP address and TCP port does the server bind to in Section 10?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 10,
+    "expected_text": "127.0.0.1 on TCP Port 8000"
+  },
+  {
+    "id": 23,
+    "type": "multi_turn",
+    "history": ["Check Section 7 Patching SLAs."],
+    "raw_question": "How quickly must critical patches be installed?",
+    "standalone_query": "Within how many hours must critical security patches be applied in Section 7?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 7,
+    "expected_text": "within 12 hours"
+  },
+  {
+    "id": 24,
+    "type": "multi_turn",
+    "history": ["Read Section 13 Streaming Infrastructure."],
+    "raw_question": "What protocol is used for tokens?",
+    "standalone_query": "What protocol is used for token streaming responses in Section 13?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 13,
+    "expected_text": "Server-Sent Events (SSE)"
+  },
+  {
+    "id": 25,
+    "type": "multi_turn",
+    "history": ["Tell me about Section 5 Access Control."],
+    "raw_question": "When do session tokens expire?",
+    "standalone_query": "After how many hours of inactivity do session tokens expire in Section 5 Access Control?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 5,
+    "expected_text": "expire after 24 hours"
+  }
+]
