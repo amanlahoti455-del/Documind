@@ -1,0 +1,23 @@
+# Environment variables
+.env
+backend/.env
+
+# Vector DB & Storage
+chroma_db/
+backend/chroma_db/
+
+# Temporary scratch scripts
+scratch/
+
+# Python Cache & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.log
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
