@@ -28,7 +28,7 @@ REWRITE_SYSTEM_PROMPT = """Given a conversation history and a follow-up user que
 
 
 # ── LLM Factory ──────────────────────────────────────────────────────────────
-def get_llm(model_name: str = "openai/gpt-oss-120b", temperature: float = 0.2) -> ChatGroq:
+def get_llm(model_name: str = "llama-3.3-70b-versatile", temperature: float = 0.2) -> ChatGroq:
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
         raise ValueError("GROQ_API_KEY not set — add it to your .env file.")

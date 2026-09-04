@@ -20,7 +20,7 @@ from rag_pipeline import contextualize_query
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-FIXTURE_PDF = os.path.join(BASE_DIR, "tests", "fixtures", "sample_doc.pdf")
+FIXTURE_PDF = os.path.join(BASE_DIR, "tests", "fixtures", "attention_is_all_you_need.pdf")
 EVAL_SET_PATH = os.path.join(BASE_DIR, "eval_set.json")
 
 
@@ -30,7 +30,7 @@ def evaluate_pipeline():
         return
 
     print("======================================================================")
-    print(" 🤖 DocuMind Empirical Retrieval Benchmark (15-Page Corpus / 25 Queries)")
+    print(" 🤖 DocuMind Retrieval Benchmark (Attention Is All You Need / 20 Queries)")
     print("======================================================================")
 
     # 1. Parse & Chunk Fixture PDF
