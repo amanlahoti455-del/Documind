@@ -1,13 +1,14 @@
 import os
-from typing import List
+from typing import List, Tuple
 
 import chromadb
 from langchain_chroma import Chroma
-from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_core.documents import Document
+from langchain_huggingface import HuggingFaceEmbeddings
 from sentence_transformers import CrossEncoder
 
-CHROMA_DB_PATH = "./chroma_db"
+DEFAULT_CHROMA_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "chroma_db")
+CHROMA_DB_PATH = os.getenv("CHROMA_DB_PATH") or DEFAULT_CHROMA_DB_PATH
 COLLECTION_NAME = "documind_docs"
 
 # ── Embeddings & Reranker Models ──────────────────────────────────────────────
@@ -38,29 +39,40 @@ def get_reranker() -> CrossEncoder:
 
 
 # ── Reranking Logic ───────────────────────────────────────────────────────────
+def rerank_documents_with_scores(
+    query: str,
+    documents: List[Document],
+    top_k: int = 5,
+) -> List[Tuple[Document, float]]:
+    """
+    Rerank candidate documents using Cross-Encoder joint attention scoring.
+    Returns (Document, score) pairs sorted by descending relevance score.
+    """
+    if not documents:
+        return []
+
+    try:
+        reranker = get_reranker()
+        pairs = [[query, doc.page_content] for doc in documents]
+        scores = reranker.predict(pairs)
+        scored_docs = sorted(
+            zip(documents, (float(s) for s in scores)),
+            key=lambda x: x[1],
+            reverse=True,
+        )
+        return scored_docs[:top_k]
+    except Exception as e:
+        print(f"Reranker fallback note: {e}")
+        return [(doc, 0.0) for doc in documents[:top_k]]
+
+
 def rerank_documents(query: str, documents: List[Document], top_k: int = 5) -> List[Document]:
     """
     Rerank candidate documents using Cross-Encoder joint attention scoring.
     Inputs: query, candidate documents list (e.g. 20 chunks)
     Returns: top_k reranked documents sorted by relevance score
     """
-    if not documents:
-        return []
-    if len(documents) <= top_k:
-        return documents
-
-    try:
-        reranker = get_reranker()
-        pairs = [[query, doc.page_content] for doc in documents]
-        scores = reranker.predict(pairs)
-
-        # Sort documents by cross-encoder score in descending order
-        scored_docs = sorted(zip(scores, documents), key=lambda x: x[0], reverse=True)
-        reranked_docs = [doc for score, doc in scored_docs[:top_k]]
-        return reranked_docs
-    except Exception as e:
-        print(f"Reranker fallback note: {e}")
-        return documents[:top_k]
+    return [doc for doc, _ in rerank_documents_with_scores(query, documents, top_k=top_k)]
 
 
 # ── Vector Store Operations ───────────────────────────────────────────────────
@@ -95,15 +107,23 @@ def get_document_list() -> List[str]:
 
 
 def delete_document_by_name(filename: str) -> bool:
-    """Delete all chunks belonging to a specific filename from ChromaDB."""
+    """Delete all chunks belonging to a specific filename from ChromaDB.
+
+    Returns True if matching chunks were found and deleted, False otherwise.
+    """
     try:
         client = chromadb.PersistentClient(path=CHROMA_DB_PATH)
         try:
             collection = client.get_collection(COLLECTION_NAME)
-            collection.delete(where={"source": filename})
-            print(f"[OK] Chunks for '{filename}' removed from vector store.")
         except Exception:
-            pass
+            return False
+
+        existing = collection.get(where={"source": filename}, include=[])
+        if not existing or not existing.get("ids"):
+            return False
+
+        collection.delete(where={"source": filename})
+        print(f"[OK] Chunks for '{filename}' removed from vector store.")
         return True
     except Exception as e:
         print(f"Delete note ({filename}): {e}")

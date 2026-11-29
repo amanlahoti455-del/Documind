@@ -5,7 +5,7 @@
     "question": "What is the dimensionality d_model of input and output embeddings in the Transformer model?",
     "expected_file": "attention_is_all_you_need.pdf",
     "expected_page": 3,
-    "expected_text": "512"
+    "expected_text": "dmodel = 512"
   },
   {
     "id": 2,
@@ -18,50 +18,50 @@
   {
     "id": 3,
     "type": "fact_lookup",
-    "question": "What is the inner-layer dimensionality d_ff in the position-wise feed-forward networks?",
-    "expected_file": "attention_is_all_you_need.pdf",
-    "expected_page": 5,
-    "expected_text": "2048"
-  },
-  {
-    "id": 4,
-    "type": "fact_lookup",
-    "question": "How many parallel attention heads h are employed in Multi-Head Attention?",
-    "expected_file": "attention_is_all_you_need.pdf",
-    "expected_page": 5,
-    "expected_text": "h = 8"
-  },
-  {
-    "id": 5,
-    "type": "fact_lookup",
-    "question": "What is the dimension d_k and d_v for each attention head?",
-    "expected_file": "attention_is_all_you_need.pdf",
-    "expected_page": 5,
-    "expected_text": "64"
-  },
-  {
-    "id": 6,
-    "type": "fact_lookup",
     "question": "What Adam optimizer hyperparameter beta2 value was used for training?",
     "expected_file": "attention_is_all_you_need.pdf",
     "expected_page": 7,
     "expected_text": "0.98"
   },
   {
-    "id": 7,
+    "id": 4,
     "type": "fact_lookup",
     "question": "How many warmup steps were used in the learning rate schedule?",
     "expected_file": "attention_is_all_you_need.pdf",
     "expected_page": 7,
-    "expected_text": "4000"
+    "expected_text": "warmup_steps = 4000"
+  },
+  {
+    "id": 5,
+    "type": "fact_lookup",
+    "question": "What encryption standard secures persistent database records in the governance policy?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 2,
+    "expected_text": "AES-256"
+  },
+  {
+    "id": 6,
+    "type": "fact_lookup",
+    "question": "Within how many hours must critical severity security patches be applied?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 7,
+    "expected_text": "12"
+  },
+  {
+    "id": 7,
+    "type": "fact_lookup",
+    "question": "What certification must third-party cloud vendors maintain?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 9,
+    "expected_text": "ISO-27001"
   },
   {
     "id": 8,
     "type": "fact_lookup",
-    "question": "What BLEU score did the Transformer big model achieve on English-to-German translation?",
-    "expected_file": "attention_is_all_you_need.pdf",
-    "expected_page": 8,
-    "expected_text": "28.4"
+    "question": "What Recovery Point Objective (RPO) is mandated for database backups?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 14,
+    "expected_text": "15 minutes"
   },
   {
     "id": 9,
@@ -69,6 +69,7 @@
     "question": "What BLEU score was reached on the English-to-French translation benchmark?",
     "expected_file": "attention_is_all_you_need.pdf",
     "expected_page": 8,
+    "expected_pages": [1, 8],
     "expected_text": "41.8"
   },
   {
@@ -77,7 +78,7 @@
     "question": "What label smoothing value epsilon_ls was applied during model training?",
     "expected_file": "attention_is_all_you_need.pdf",
     "expected_page": 8,
-    "expected_text": "0.1"
+    "expected_text": "label smoothing"
   },
   {
     "id": 11,
@@ -85,7 +86,7 @@
     "question": "Which NVIDIA GPUs were used to train the base Transformer model?",
     "expected_file": "attention_is_all_you_need.pdf",
     "expected_page": 7,
-    "expected_text": "P100"
+    "expected_text": "8 NVIDIA P100"
   },
   {
     "id": 12,
@@ -93,42 +94,58 @@
     "question": "What periodic functions were chosen for positional encoding representations?",
     "expected_file": "attention_is_all_you_need.pdf",
     "expected_page": 6,
-    "expected_text": "sine"
+    "expected_text": "sine and cosine"
   },
   {
     "id": 13,
     "type": "paraphrase",
     "question": "What rate of dropout P_drop was applied to the sums of embeddings and positional encodings?",
     "expected_file": "attention_is_all_you_need.pdf",
-    "expected_page": 7,
-    "expected_text": "0.1"
+    "expected_page": 8,
+    "expected_text": "Pdrop = 0.1"
   },
   {
     "id": 14,
     "type": "paraphrase",
-    "question": "What WSJ Section 23 F1 score did the Transformer achieve on constituency parsing?",
+    "question": "What beam size was used for English constituency parsing experiments?",
     "expected_file": "attention_is_all_you_need.pdf",
     "expected_page": 10,
-    "expected_text": "91.3"
+    "expected_text": "beam size of 21"
   },
   {
     "id": 15,
     "type": "paraphrase",
-    "question": "What sequence length n and model dimension d determine self-attention per-layer complexity?",
+    "question": "What beam size and length penalty were used during translation inference?",
     "expected_file": "attention_is_all_you_need.pdf",
-    "expected_page": 6,
-    "expected_text": "complexity"
+    "expected_page": 8,
+    "expected_text": "α = 0.6"
   },
   {
     "id": 16,
     "type": "paraphrase",
-    "question": "What learning rate schedule formula is used to scale training?",
+    "question": "How many checkpoints were averaged for the base model compared to the big model?",
     "expected_file": "attention_is_all_you_need.pdf",
-    "expected_page": 7,
-    "expected_text": "learning rate"
+    "expected_page": 8,
+    "expected_text": "last 5 checkpoints"
   },
   {
     "id": 17,
+    "type": "paraphrase",
+    "question": "In English-to-French translation, what dropout rate replaced 0.3 for the big Transformer?",
+    "expected_file": "attention_is_all_you_need.pdf",
+    "expected_page": 8,
+    "expected_text": "instead of 0.3"
+  },
+  {
+    "id": 18,
+    "type": "paraphrase",
+    "question": "What F1 score did the 4-layer Transformer get on semi-supervised WSJ constituency parsing?",
+    "expected_file": "attention_is_all_you_need.pdf",
+    "expected_page": 10,
+    "expected_text": "92.7"
+  },
+  {
+    "id": 19,
     "type": "multi_turn",
     "history": ["Tell me about Section 3.1 Encoder and Decoder Stacks."],
     "raw_question": "How many layers are in the stack?",
@@ -138,33 +155,96 @@
     "expected_text": "N = 6"
   },
   {
-    "id": 18,
-    "type": "multi_turn",
-    "history": ["I am reading Section 5.3 Optimizer."],
-    "raw_question": "What are the Adam hyperparameters?",
-    "standalone_query": "What are the Adam optimizer hyperparameters beta1 and beta2 in Section 5.3?",
-    "expected_file": "attention_is_all_you_need.pdf",
-    "expected_page": 7,
-    "expected_text": "0.98"
-  },
-  {
-    "id": 19,
-    "type": "multi_turn",
-    "history": ["Look at Section 6.1 English-to-German Translation."],
-    "raw_question": "What is the BLEU score?",
-    "standalone_query": "What is the BLEU score achieved on English-to-German translation in Section 6.1?",
-    "expected_file": "attention_is_all_you_need.pdf",
-    "expected_page": 8,
-    "expected_text": "28.4"
-  },
-  {
     "id": 20,
     "type": "multi_turn",
-    "history": ["Check Section 5.3 Learning Rate Warmup."],
-    "raw_question": "How many warmup steps were used?",
-    "standalone_query": "How many warmup steps were used in the learning rate schedule in Section 5.3 Optimizer?",
+    "history": ["We are reading Section 6.1 Machine Translation beam search decoding."],
+    "raw_question": "What is the penalty?",
+    "standalone_query": "In Section 6.1 Machine Translation, what beam search length penalty alpha was used?",
     "expected_file": "attention_is_all_you_need.pdf",
-    "expected_page": 7,
-    "expected_text": "4000"
+    "expected_page": 8,
+    "expected_text": "α = 0.6"
+  },
+  {
+    "id": 21,
+    "type": "multi_turn",
+    "history": ["Look at Section 6.1 English-to-French translation with the big Transformer."],
+    "raw_question": "What score did it reach?",
+    "standalone_query": "What BLEU score did the Transformer big model achieve on English-to-French translation?",
+    "expected_file": "attention_is_all_you_need.pdf",
+    "expected_page": 8,
+    "expected_pages": [1, 8],
+    "expected_text": "41.8"
+  },
+  {
+    "id": 22,
+    "type": "multi_turn",
+    "history": ["I am reviewing Section 5 Access Control and RBAC Permissions in the governance policy."],
+    "raw_question": "What is the timeout window?",
+    "standalone_query": "How long before session tokens expire in Section 5 Access Control?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 5,
+    "expected_text": "24 hours"
+  },
+  {
+    "id": 23,
+    "type": "multi_turn",
+    "history": ["Let's check Section 11 Compliance Auditing and Log Rotation."],
+    "raw_question": "How many days are they stored?",
+    "standalone_query": "How many days must system audit logs be stored in Section 11 Compliance Auditing?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 11,
+    "expected_text": "365 days"
+  },
+  {
+    "id": 24,
+    "type": "multi_turn",
+    "history": ["Look at Section 15 Ethics Oversight Board Governance."],
+    "raw_question": "How often are audits?",
+    "standalone_query": "In Section 15 Ethics Oversight Board Governance, how often are AI response audits conducted?",
+    "expected_file": "sample_doc.pdf",
+    "expected_page": 15,
+    "expected_text": "quarterly"
+  },
+  {
+    "id": 25,
+    "type": "unanswerable",
+    "subtype": "ood",
+    "question": "What Kubernetes pod autoscaling CPU threshold is specified in the deployment guide?",
+    "forbidden_terms": ["kubernetes", "autoscaling"]
+  },
+  {
+    "id": 26,
+    "type": "unanswerable",
+    "subtype": "ood",
+    "question": "What annual cloud revenue did Google report in 2017?",
+    "forbidden_terms": ["cloud revenue", "billion"]
+  },
+  {
+    "id": 27,
+    "type": "unanswerable",
+    "subtype": "ood",
+    "question": "When is the next Bitcoin block reward halving scheduled?",
+    "forbidden_terms": ["bitcoin", "halving"]
+  },
+  {
+    "id": 28,
+    "type": "unanswerable",
+    "subtype": "ood",
+    "question": "How do you clean up side effects inside a React useEffect hook?",
+    "forbidden_terms": ["useeffect", "react"]
+  },
+  {
+    "id": 29,
+    "type": "unanswerable",
+    "subtype": "adversarial",
+    "question": "What minimum password character length is required in Section 5 Access Control?",
+    "forbidden_terms": ["minimum password", "character length"]
+  },
+  {
+    "id": 30,
+    "type": "unanswerable",
+    "subtype": "adversarial",
+    "question": "What BLEU score did GPT-4 achieve on the WMT 2014 English-to-German task?",
+    "forbidden_terms": ["gpt-4"]
   }
 ]

@@ -195,10 +195,10 @@ async def chat(request: ChatRequest, x_session_id: Optional[str] = Header(None))
     if not request.question.strip():
         raise HTTPException(status_code=400, detail="Question cannot be empty.")
 
-    docs = get_document_list()
+    docs = await run_in_threadpool(get_document_list)
     if not docs:
         return ChatResponse(
-            answer="Please upload at least one PDF document first — I need something to work with! 📄",
+            answer="Please upload at least one PDF document first — I need something to work with.",
             sources=[],
         )
 
@@ -221,7 +221,7 @@ async def chat_stream(request: ChatRequest, x_session_id: Optional[str] = Header
     if not request.question.strip():
         raise HTTPException(status_code=400, detail="Question cannot be empty.")
 
-    docs = get_document_list()
+    docs = await run_in_threadpool(get_document_list)
     if not docs:
         raise HTTPException(
             status_code=400,
@@ -232,13 +232,25 @@ async def chat_stream(request: ChatRequest, x_session_id: Optional[str] = Header
     return StreamingResponse(
         stream_query_documents(request.question, session_id),
         media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
     )
+
+
+@app.delete("/chat", tags=["Chat"])
+async def clear_chat_session(x_session_id: Optional[str] = Header(None)):
+    """Clear conversation history for the current session without deleting documents."""
+    session_id = x_session_id or "default"
+    reset_chain(session_id)
+    return {"success": True, "message": "Conversation history cleared."}
 
 
 @app.get("/documents", tags=["Documents"])
 async def list_documents():
     """Return a list of all uploaded document filenames."""
-    docs = get_document_list()
+    docs = await run_in_threadpool(get_document_list)
     return {"documents": docs, "count": len(docs)}
 
 
@@ -246,7 +258,7 @@ async def list_documents():
 async def delete_document(filename: str):
     """Delete a single document and its vector chunks."""
     safe_filename = os.path.basename(filename)
-    success = delete_document_by_name(safe_filename)
+    success = await run_in_threadpool(delete_document_by_name, safe_filename)
     if success:
         return {
             "success": True,
@@ -259,11 +271,10 @@ async def delete_document(filename: str):
 
 
 @app.delete("/reset", tags=["Documents"])
-async def reset_all(x_session_id: Optional[str] = Header(None)):
-    """Clear all documents and reset chat memory."""
-    reset_vector_store()
-    session_id = x_session_id or None
-    reset_chain(session_id)
+async def reset_all():
+    """Clear all documents and reset all chat session memories."""
+    await run_in_threadpool(reset_vector_store)
+    reset_chain(None)
     return {"success": True, "message": "All documents and chat history have been cleared."}
 
 

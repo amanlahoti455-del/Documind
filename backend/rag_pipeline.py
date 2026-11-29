@@ -1,7 +1,7 @@
 import os
 import json
-import uuid
-from typing import Any, Dict, Generator, List
+import re
+from typing import Any, Dict, Generator, List, Tuple
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from langchain_core.output_parsers import StrOutputParser
@@ -44,15 +44,17 @@ def get_llm(model_name: str = "llama-3.3-70b-versatile", temperature: float = 0.
 _sessions: Dict[str, List[BaseMessage]] = {}
 
 
+_SESSION_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
+
+
 def _validate_session_id(session_id: str) -> str:
-    """Ensure session_id is a valid non-empty string."""
+    """Normalize session_id to a safe identifier or 'default'."""
     if not session_id or not isinstance(session_id, str):
         return "default"
-    try:
-        uuid.UUID(session_id)
-        return session_id
-    except ValueError:
-        return "default"
+    cleaned = session_id.strip()
+    if _SESSION_ID_RE.match(cleaned):
+        return cleaned
+    return "default"
 
 
 def get_session_history(session_id: str) -> List[BaseMessage]:
@@ -111,12 +113,48 @@ def _extract_citations(docs: List[Any]) -> List[Dict[str, Any]]:
         key = f"{src}::p{page}"
         if key not in seen:
             seen.add(key)
+            raw_text = doc.page_content.strip()
+            snippet = raw_text[:220].strip() + ("…" if len(raw_text) > 220 else "")
             sources.append({
                 "file": src,
                 "page": page,
-                "snippet": doc.page_content[:220].strip() + "…",
+                "snippet": snippet,
             })
     return sources
+
+
+# ── Shared Retrieval & Chain Helpers ──────────────────────────────────────────
+def _retrieve_context(question: str, session_id: str) -> Tuple[List[BaseMessage], str, List[Dict[str, Any]]]:
+    """Run contextualization, Stage 1 bi-encoder search (K=20), and Stage 2 cross-encoder rerank (K=5)."""
+    history = get_session_history(session_id)
+    search_query = contextualize_query(question, history)
+
+    vector_store = get_vector_store()
+    retriever = vector_store.as_retriever(
+        search_type="similarity",
+        search_kwargs={"k": 20},
+    )
+    candidate_docs = retriever.invoke(search_query)
+
+    docs = rerank_documents(search_query, candidate_docs, top_k=5)
+    context = "\n\n---\n\n".join(doc.page_content for doc in docs)
+    sources = _extract_citations(docs)
+    return history, context, sources
+
+
+def _build_qa_chain(llm: ChatGroq):
+    prompt = ChatPromptTemplate.from_messages([
+        ("system", SYSTEM_PROMPT),
+        MessagesPlaceholder("chat_history"),
+        ("human", "{question}"),
+    ])
+    return prompt | llm | StrOutputParser()
+
+
+def _append_turn(session_id: str, history: List[BaseMessage], question: str, answer: str) -> None:
+    history.append(HumanMessage(content=question))
+    history.append(AIMessage(content=answer))
+    _sessions[_validate_session_id(session_id)] = history[-10:]
 
 
 # ── Standard JSON Query Function (Two-Stage RAG) ─────────────────────────────
@@ -126,31 +164,9 @@ def query_documents(question: str, session_id: str = "default") -> Dict[str, Any
     Stage 1: Bi-Encoder vector search in ChromaDB (Retrieve Top-20 candidates)
     Stage 2: Cross-Encoder Reranker (Rerank top 20 candidates down to Top-5 snippets)
     """
-    history = get_session_history(session_id)
-
-    # 1. Contextualize query if history exists
-    search_query = contextualize_query(question, history)
-
-    # 2. Stage 1 Retrieval: Bi-Encoder Candidate Search (K=20)
-    vector_store = get_vector_store()
-    retriever = vector_store.as_retriever(
-        search_type="similarity",
-        search_kwargs={"k": 20},
-    )
-    candidate_docs = retriever.invoke(search_query)
-
-    # 3. Stage 2 Reranking: Cross-Encoder Joint Attention Scoring (Top-5)
-    docs = rerank_documents(search_query, candidate_docs, top_k=5)
-    context = "\n\n---\n\n".join(doc.page_content for doc in docs)
-
-    # 4. LLM Response Generation
     llm = get_llm()
-    prompt = ChatPromptTemplate.from_messages([
-        ("system", SYSTEM_PROMPT),
-        MessagesPlaceholder("chat_history"),
-        ("human", "{question}"),
-    ])
-    chain = prompt | llm | StrOutputParser()
+    history, context, sources = _retrieve_context(question, session_id)
+    chain = _build_qa_chain(llm)
 
     answer = chain.invoke({
         "context": context,
@@ -158,13 +174,7 @@ def query_documents(question: str, session_id: str = "default") -> Dict[str, Any
         "question": question,
     })
 
-    # 5. Append turn to session history
-    history.append(HumanMessage(content=question))
-    history.append(AIMessage(content=answer))
-    _sessions[_validate_session_id(session_id)] = history[-10:]
-
-    # 6. Build citations
-    sources = _extract_citations(docs)
+    _append_turn(session_id, history, question, answer)
     return {"answer": answer, "sources": sources}
 
 
@@ -173,49 +183,23 @@ def stream_query_documents(question: str, session_id: str = "default") -> Genera
     """
     Stream LLM tokens over Server-Sent Events (SSE) with Two-Stage Reranked Retrieval.
     """
-    history = get_session_history(session_id)
+    try:
+        llm = get_llm()
+        history, context, sources = _retrieve_context(question, session_id)
 
-    # 1. Contextualize query
-    search_query = contextualize_query(question, history)
+        yield f"data: {json.dumps({'type': 'sources', 'sources': sources})}\n\n"
 
-    # 2. Stage 1 Retrieval: Bi-Encoder Candidate Search (K=20)
-    vector_store = get_vector_store()
-    retriever = vector_store.as_retriever(
-        search_type="similarity",
-        search_kwargs={"k": 20},
-    )
-    candidate_docs = retriever.invoke(search_query)
+        chain = _build_qa_chain(llm)
+        full_answer = ""
+        for chunk in chain.stream({
+            "context": context,
+            "chat_history": history[-10:],
+            "question": question,
+        }):
+            full_answer += chunk
+            yield f"data: {json.dumps({'type': 'token', 'text': chunk})}\n\n"
 
-    # 3. Stage 2 Reranking: Cross-Encoder Reranking (Top-5)
-    docs = rerank_documents(search_query, candidate_docs, top_k=5)
-    context = "\n\n---\n\n".join(doc.page_content for doc in docs)
-    sources = _extract_citations(docs)
-
-    # 4. Yield sources event first
-    yield f"data: {json.dumps({'type': 'sources', 'sources': sources})}\n\n"
-
-    # 5. Stream tokens
-    llm = get_llm()
-    prompt = ChatPromptTemplate.from_messages([
-        ("system", SYSTEM_PROMPT),
-        MessagesPlaceholder("chat_history"),
-        ("human", "{question}"),
-    ])
-    chain = prompt | llm | StrOutputParser()
-
-    full_answer = ""
-    for chunk in chain.stream({
-        "context": context,
-        "chat_history": history[-10:],
-        "question": question,
-    }):
-        full_answer += chunk
-        yield f"data: {json.dumps({'type': 'token', 'text': chunk})}\n\n"
-
-    # 6. Append turn to session history
-    history.append(HumanMessage(content=question))
-    history.append(AIMessage(content=full_answer))
-    _sessions[_validate_session_id(session_id)] = history[-10:]
-
-    # 7. Yield done event
-    yield f"data: {json.dumps({'type': 'done'})}\n\n"
+        _append_turn(session_id, history, question, full_answer)
+        yield f"data: {json.dumps({'type': 'done'})}\n\n"
+    except Exception as exc:
+        yield f"data: {json.dumps({'type': 'error', 'detail': str(exc)})}\n\n"
