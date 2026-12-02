@@ -2,7 +2,7 @@
 
 > Production-grade Two-Stage RAG platform with Cross-Encoder Reranking, conversational query rewriting, real-time SSE token streaming, page-level citations, and a 30-query multi-document evaluation suite.
 
-Built with **LangChain · Groq (`llama-3.3-70b-versatile`) · ChromaDB · Cross-Encoder Reranker · FastAPI · Vanilla JS**
+Built with **LangChain · Groq (`openai/gpt-oss-120b`) · ChromaDB · Cross-Encoder Reranker · FastAPI · Vanilla JS**
 
 ---
 
@@ -41,7 +41,7 @@ DocuMind uses a **Two-Stage Retrieval-Augmented Generation Architecture**:
                            ▼
 ┌─────────────────────────────────────────────────────────┐
 │ Stage 3: LLM Response Generation (Groq Engine)          │
-│ Model: llama-3.3-70b-versatile -> Grounded Answer + Citations │
+│ Model: openai/gpt-oss-120b -> Grounded Answer + Citations │
 └──────────────────────────┬──────────────────────────────┘
 ```
 
@@ -56,6 +56,24 @@ DocuMind uses a **Two-Stage Retrieval-Augmented Generation Architecture**:
 ---
 
 ## Quick Start
+
+### Option 1: Run with Docker (Recommended — Mac / Linux / Windows)
+
+```bash
+# 1. Create backend/.env from backend/.env.example and set GROQ_API_KEY
+copy backend\.env.example backend\.env
+
+# 2. Build and start (pre-caches models & persists ChromaDB volume)
+docker compose up --build
+```
+
+Or build and run directly with `docker`:
+```bash
+docker build -t documind .
+docker run -p 8000:8000 -e GROQ_API_KEY=your_key_here documind
+```
+
+### Option 2: Run Locally with Python
 
 ```bash
 cd backend
@@ -91,17 +109,18 @@ python backend/eval_retrieval.py
 | Retrieval Architecture | Overall Hit-Rate@5 | Overall MRR@5 | Rank 1 Precision | Fact Lookups (N=8) | Paraphrases (N=10) | Multi-Turn (N=6) |
 |---|---|---|---|---|---|---|
 | **Baseline Vector Search (Raw Query K=5)** | **87.50%** | **0.6229** | 50.0% | 100.0% HR@5 (0.9062 MRR) | 90.0% HR@5 (0.5667 MRR) | 66.7% HR@5 (0.3389 MRR) |
-| **Two-Stage Retrieval (Rerank + Query Rewrite)** | **100.00%** | **0.8403** | **75.0%** | 100.0% HR@5 (0.9167 MRR) | 100.0% HR@5 (0.7583 MRR) | 100.0% HR@5 (0.8750 MRR) |
+| **Two-Stage Retrieval (Rerank + Query Rewrite)** | **100.00%** | **0.8437** | **75.0%** | 100.0% HR@5 (0.9167 MRR) | 100.0% HR@5 (0.7583 MRR) | 100.0% HR@5 (0.8889 MRR) |
 
 ### Negative / Out-of-Domain Guardrail (6 Unanswerable Queries)
 
 | Metric | Observed Result |
 |---|---|
-| **Mean Top Cross-Encoder Logit (Answerable vs. OOD)** | **+6.21** vs. **-10.49** |
+| **Mean Top Cross-Encoder Logit (Answerable vs. OOD)** | **+5.58** vs. **-10.49** |
 | **OOD Confidence Rejection (`score < 0`)** | **4 / 4 (100.0%)** |
 | **False-Fact Context Grounding (6 Negative Queries)** | **0 / 6 (0.0%)** |
+| **Live LLM Abstention Rate (`openai/gpt-oss-120b`)** | **6 / 6 (100.0%)** |
 
-> *(Note: Multi-turn rewrites use `standalone_query` offline and live LLM abstention checks are skipped when `GROQ_API_KEY` is unset; set `GROQ_API_KEY` in `backend/.env` to evaluate both end-to-end.)*
+> *(Evaluated end-to-end with live Groq API query rewriting and LLM abstention verification; falls back to `standalone_query` offline if `GROQ_API_KEY` is unset.)*
 
 ### Public Industry Benchmark — BEIR SciFact (`5,183` Abstracts, `N=100` Test Queries)
 
@@ -150,7 +169,7 @@ python -m unittest backend/tests/test_api.py -v
 |---|---|---|
 | **Stage 1 Vector Search** | ChromaDB + HuggingFace | `all-MiniLM-L6-v2` (384-dim, Local CPU) |
 | **Stage 2 Reranking** | Cross-Encoder | `cross-encoder/ms-marco-MiniLM-L-6-v2` (Local CPU) |
-| **LLM Inference** | Groq Cloud Engine | `llama-3.3-70b-versatile` ($\tau=0.2$) |
+| **LLM Inference** | Groq Cloud Engine | `openai/gpt-oss-120b` ($\tau=0.2$, `GROQ_MODEL` configurable) |
 | **Orchestration** | LangChain LCEL | Query rewriting & session memory |
 | **Parsing** | PyMuPDF (`fitz`) | Page-by-page PDF extraction |
 | **Backend** | FastAPI + Uvicorn | Async Python 3.11 ASGI Engine |
