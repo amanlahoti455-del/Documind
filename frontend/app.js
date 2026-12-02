@@ -3,14 +3,12 @@
    ════════════════════════════════════════════════════════════════════════════ */
 
 function getApiBase() {
-  const { protocol, hostname, port } = window.location;
-  if (
-    protocol !== 'file:' &&
-    (port === '8000' || (port === '' && (hostname === '127.0.0.1' || hostname === 'localhost')))
-  ) {
-    return '';
+  const { protocol, port } = window.location;
+  // Fall back to local backend only when opened via file:// or a standalone frontend dev server
+  if (protocol === 'file:' || port === '5500' || port === '3000' || port === '5173') {
+    return 'http://127.0.0.1:8000';
   }
-  return 'http://127.0.0.1:8000';
+  return '';
 }
 
 const API_BASE = getApiBase();
