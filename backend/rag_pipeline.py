@@ -27,16 +27,20 @@ Context from user's documents:
 REWRITE_SYSTEM_PROMPT = """Given a conversation history and a follow-up user question, rephrase the follow-up question into a standalone question that can be understood without the conversation history. Do NOT answer the question, just reformulate it if needed, or return it as-is if it is already standalone."""
 
 
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
+
+
 # ── LLM Factory ──────────────────────────────────────────────────────────────
-def get_llm(model_name: str = "llama-3.3-70b-versatile", temperature: float = 0.2) -> ChatGroq:
+def get_llm(model_name: str | None = None, temperature: float = 0.2) -> ChatGroq:
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
         raise ValueError("GROQ_API_KEY not set — add it to your .env file.")
+    resolved_model = model_name or os.getenv("GROQ_MODEL") or DEFAULT_GROQ_MODEL
     return ChatGroq(
         groq_api_key=api_key,
-        model_name=model_name,
+        model_name=resolved_model,
         temperature=temperature,
-        max_tokens=1024,
+        max_tokens=2048,
     )
 
 
